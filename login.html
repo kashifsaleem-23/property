@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RealEstate Pro | Login & Register</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --danger: #e63946;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --border: #dee2e6;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 450px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .auth-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .auth-header i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .auth-header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .auth-header p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .auth-tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .auth-tab.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-bottom: 3px solid var(--success);
+        }
+
+        .auth-body {
+            padding: 30px;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .password-strength {
+            margin-top: 5px;
+            height: 5px;
+            border-radius: 5px;
+            background: #f0f0f0;
+            overflow: hidden;
+        }
+
+        .password-strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .password-strength.weak .password-strength-bar {
+            background: var(--danger);
+            width: 33%;
+        }
+
+        .password-strength.medium .password-strength-bar {
+            background: var(--warning);
+            width: 66%;
+        }
+
+        .password-strength.strong .password-strength-bar {
+            background: var(--success);
+            width: 100%;
+        }
+
+        .password-strength-text {
+            font-size: 0.8rem;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn i {
+            margin-right: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #3aa8d4;
+        }
+
+        .auth-footer {
+            text-align: center;
+            padding: 20px;
+            border-top: 1px solid var(--border);
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .alert {
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .alert-danger {
+            background: rgba(230, 57, 70, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(230, 57, 70, 0.2);
+        }
+
+        .alert-success {
+            background: rgba(76, 201, 240, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(76, 201, 240, 0.2);
+        }
+
+        .login-attempts {
+            margin-top: 15px;
+            font-size: 0.8rem;
+            color: var(--gray);
+            text-align: center;
+        }
+
+        .user-type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .user-type-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid var(--border);
+            border-radius: 5px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .user-type-btn.active {
+            border-color: var(--primary);
+            background: rgba(67, 97, 238, 0.1);
+        }
+
+        .user-type-btn i {
+            display: block;
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .terms-checkbox {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .terms-checkbox input {
+            margin-right: 10px;
+            margin-top: 3px;
+        }
+
+        .terms-checkbox label {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .terms-checkbox a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .terms-checkbox a:hover {
+            text-decoration: underline;
+        }
+
+        .password-toggle {
+            position: relative;
+        }
+
+        .password-toggle .toggle-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--gray);
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-header">
+            <i class="fas fa-home"></i>
+            <h1>RealEstate Pro</h1>
+            <p>Find Your Dream Property</p>
+        </div>
+        
+        <div class="auth-tabs">
+            <div class="auth-tab active" data-tab="login">Login</div>
+            <div class="auth-tab" data-tab="register">Register</div>
+        </div>
+
+        <div class="auth-body">
+            <!-- Login Form -->
+            <div id="loginForm" class="auth-form active">
+                <div id="loginAlert" class="alert alert-danger" style="display: none;">
+                    Invalid email or password. Please try again.
+                </div>
+                
+                <div class="user-type-selector">
+                    <div class="user-type-btn active" data-type="user">
+                        <i class="fas fa-user"></i>
+                        User
+                    </div>
+                    <div class="user-type-btn" data-type="admin">
+                        <i class="fas fa-user-shield"></i>
+                        Admin
+                    </div>
+                </div>
+                
+                <form id="userLoginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email Address</label>
+                        <input type="email" id="loginEmail" class="form-control" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <div class="password-toggle">
+                            <input type="password" id="loginPassword" class="form-control" placeholder="Enter your password" required>
+                            <span class="toggle-icon" id="toggleLoginPassword">
+                                <i class="fas fa-eye"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                </form>
+                
+                <div class="login-attempts" id="loginAttempts">
+                    <!-- Login attempts will be shown here -->
+                </div>
+            </div>
+
+            <!-- Register Form -->
+            <div id="registerForm" class="auth-form">
+                <div id="registerAlert" class="alert alert-danger" style="display: none;">
+                    <!-- Registration errors will be shown here -->
+                </div>
+                
+                <div id="registerSuccess" class="alert alert-success" style="display: none;">
+                    Registration successful! You can now login.
+                </div>
+                
+                <form id="userRegisterForm">
+                    <div class="form-group">
+                        <label for="registerName">Full Name</label>
+                        <input type="text" id="registerName" class="form-control" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">Email Address</label>
+                        <input type="email" id="registerEmail" class="form-control" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPhone">Phone Number</label>
+                        <input type="tel" id="registerPhone" class="form-control" placeholder="Enter your phone number" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Password</label>
+                        <div class="password-toggle">
+                            <input type="password" id="registerPassword" class="form-control" placeholder="Create a password" required>
+                            <span class="toggle-icon" id="toggleRegisterPassword">
+                                <i class="fas fa-eye"></i>
+                            </span>
+                        </div>
+                        <div class="password-strength" id="passwordStrength">
+                            <div class="password-strength-bar"></div>
+                        </div>
+                        <div class="password-strength-text" id="passwordStrengthText"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerConfirmPassword">Confirm Password</label>
+                        <div class="password-toggle">
+                            <input type="password" id="registerConfirmPassword" class="form-control" placeholder="Confirm your password" required>
+                            <span class="toggle-icon" id="toggleConfirmPassword">
+                                <i class="fas fa-eye"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="terms-checkbox">
+                        <input type="checkbox" id="agreeTerms" required>
+                        <label for="agreeTerms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="auth-footer">
+            <p>&copy; 2023 RealEstate Pro. All rights reserved.</p>
+        </div>
+    </div>
+
+    <script>
+        // User and Admin credentials storage
+        const adminCredentials = [
+            {
+                id: 1,
+                name: "Admin User",
+                email: "admin@realestatepro.com",
+                password: "admin123",
+                role: "admin",
+                phone: "+1234567890",
+                registeredAt: new Date().toISOString()
+            },
+            {
+                id: 2,
+                name: "Manager User",
+                email: "manager@realestatepro.com",
+                password: "manager123",
+                role: "manager",
+                phone: "+1234567891",
+                registeredAt: new Date().toISOString()
+            }
+        ];
+
+        // Initialize users in localStorage if not exists
+        if (!localStorage.getItem('users')) {
+            localStorage.setItem('users', JSON.stringify([]));
+        }
+
+        // Initialize admins in localStorage if not exists
+        if (!localStorage.getItem('admins')) {
+            localStorage.setItem('admins', JSON.stringify(adminCredentials));
+        }
+
+        // Track login attempts
+        let loginAttempts = JSON.parse(localStorage.getItem('loginAttempts')) || [];
+        let failedAttempts = 0;
+        const MAX_ATTEMPTS = 5;
+        let currentUserType = 'user'; // 'user' or 'admin'
+
+        // Tab switching functionality
+        document.querySelectorAll('.auth-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Update active tab
+                document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Show corresponding form
+                const tabId = this.getAttribute('data-tab');
+                document.querySelectorAll('.auth-form').forEach(form => form.classList.remove('active'));
+                document.getElementById(tabId + 'Form').classList.add('active');
+                
+                // Reset alerts
+                document.getElementById('loginAlert').style.display = 'none';
+                document.getElementById('registerAlert').style.display = 'none';
+                document.getElementById('registerSuccess').style.display = 'none';
+            });
+        });
+
+        // User type switching
+        document.querySelectorAll('.user-type-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.user-type-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentUserType = this.getAttribute('data-type');
+                
+                // Update login form placeholder based on user type
+                const emailInput = document.getElementById('loginEmail');
+                if (currentUserType === 'admin') {
+                    emailInput.placeholder = "Enter admin email";
+                } else {
+                    emailInput.placeholder = "Enter your email";
+                }
+            });
+        });
+
+        // Password strength checker
+        document.getElementById('registerPassword').addEventListener('input', function() {
+            const password = this.value;
+            const strengthBar = document.getElementById('passwordStrength');
+            const strengthText = document.getElementById('passwordStrengthText');
+            
+            // Reset
+            strengthBar.className = 'password-strength';
+            strengthText.textContent = '';
+            
+            if (password.length === 0) return;
+            
+            // Calculate strength
+            let strength = 0;
+            if (password.length >= 8) strength++;
+            if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+            if (password.match(/\d/)) strength++;
+            if (password.match(/[^a-zA-Z\d]/)) strength++;
+            
+            // Update UI
+            if (strength <= 1) {
+                strengthBar.classList.add('weak');
+                strengthText.textContent = 'Weak password';
+                strengthText.style.color = 'var(--danger)';
+            } else if (strength <= 3) {
+                strengthBar.classList.add('medium');
+                strengthText.textContent = 'Medium password';
+                strengthText.style.color = 'var(--warning)';
+            } else {
+                strengthBar.classList.add('strong');
+                strengthText.textContent = 'Strong password';
+                strengthText.style.color = 'var(--success)';
+            }
+        });
+
+        // Password visibility toggler
+        function setupPasswordToggle(passwordId, toggleId) {
+            const passwordInput = document.getElementById(passwordId);
+            const toggleIcon = document.getElementById(toggleId);
+            
+            toggleIcon.addEventListener('click', function() {
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    toggleIcon.innerHTML = '<i class="fas fa-eye-slash"></i>';
+                } else {
+                    passwordInput.type = 'password';
+                    toggleIcon.innerHTML = '<i class="fas fa-eye"></i>';
+                }
+            });
+        }
+
+        // Setup password toggles
+        setupPasswordToggle('loginPassword', 'toggleLoginPassword');
+        setupPasswordToggle('registerPassword', 'toggleRegisterPassword');
+        setupPasswordToggle('registerConfirmPassword', 'toggleConfirmPassword');
+
+        // Update login attempts display
+        function updateLoginAttemptsDisplay() {
+            const attemptsDisplay = document.getElementById('loginAttempts');
+            const remainingAttempts = MAX_ATTEMPTS - failedAttempts;
+            
+            if (failedAttempts > 0) {
+                attemptsDisplay.innerHTML = `
+                    <i class="fas fa-exclamation-triangle"></i>
+                    ${failedAttempts} failed attempt(s). ${remainingAttempts} attempt(s) remaining.
+                `;
+            } else {
+                attemptsDisplay.innerHTML = '';
+            }
+        }
+
+        // Login form submission
+        document.getElementById('userLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const alert = document.getElementById('loginAlert');
+            
+            // Check if user has exceeded maximum attempts
+            if (failedAttempts >= MAX_ATTEMPTS) {
+                alert.textContent = 'Too many failed attempts. Please try again later.';
+                alert.style.display = 'block';
+                return;
+            }
+            
+            let user = null;
+            
+            if (currentUserType === 'admin') {
+                // Check admin credentials
+                const admins = JSON.parse(localStorage.getItem('admins')) || [];
+                user = admins.find(a => a.email === email && a.password === password);
+            } else {
+                // Check user credentials
+                const users = JSON.parse(localStorage.getItem('users')) || [];
+                user = users.find(u => u.email === email && u.password === password);
+            }
+            
+            if (user) {
+                // Successful login
+                failedAttempts = 0;
+                
+                // Record successful login attempt
+                loginAttempts.push({
+                    id: Date.now(),
+                    email: email,
+                    userType: currentUserType,
+                    date: new Date().toISOString(),
+                    status: 'success',
+                    userAgent: navigator.userAgent
+                });
+                
+                localStorage.setItem('loginAttempts', JSON.stringify(loginAttempts));
+                
+                // Store current user session
+                if (currentUserType === 'admin') {
+                    localStorage.setItem('currentAdmin', JSON.stringify({
+                        id: user.id,
+                        name: user.name,
+                        email: user.email,
+                        role: user.role,
+                        loginTime: new Date().toISOString()
+                    }));
+                    
+                    // Redirect to admin dashboard
+                    window.location.href = 'admin-dashboard.html';
+                } else {
+                    localStorage.setItem('currentUser', JSON.stringify({
+                        id: user.id,
+                        name: user.name,
+                        email: user.email,
+                        phone: user.phone,
+                        loginTime: new Date().toISOString()
+                    }));
+                    
+                    // Redirect to user dashboard
+                    window.location.href = 'user-dashboard.html';
+                }
+            } else {
+                // Failed login
+                failedAttempts++;
+                
+                // Record failed login attempt
+                loginAttempts.push({
+                    id: Date.now(),
+                    email: email,
+                    userType: currentUserType,
+                    date: new Date().toISOString(),
+                    status: 'failed',
+                    userAgent: navigator.userAgent
+                });
+                
+                localStorage.setItem('loginAttempts', JSON.stringify(loginAttempts));
+                
+                // Show error message
+                alert.textContent = `Invalid ${currentUserType} email or password. Please try again.`;
+                alert.style.display = 'block';
+                updateLoginAttemptsDisplay();
+                
+                // Clear password field
+                document.getElementById('loginPassword').value = '';
+                
+                // Focus on password field
+                document.getElementById('loginPassword').focus();
+            }
+        });
+
+        // Registration form submission
+        document.getElementById('userRegisterForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const phone = document.getElementById('registerPhone').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            const agreeTerms = document.getElementById('agreeTerms').checked;
+            
+            const alert = document.getElementById('registerAlert');
+            const success = document.getElementById('registerSuccess');
+            
+            // Hide previous messages
+            alert.style.display = 'none';
+            success.style.display = 'none';
+            
+            // Validation
+            if (!agreeTerms) {
+                alert.textContent = 'You must agree to the Terms of Service and Privacy Policy.';
+                alert.style.display = 'block';
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                alert.textContent = 'Passwords do not match.';
+                alert.style.display = 'block';
+                return;
+            }
+            
+            if (password.length < 6) {
+                alert.textContent = 'Password must be at least 6 characters long.';
+                alert.style.display = 'block';
+                return;
+            }
+            
+            // Check if email already exists
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const admins = JSON.parse(localStorage.getItem('admins')) || [];
+            
+            if (users.find(u => u.email === email) || admins.find(a => a.email === email)) {
+                alert.textContent = 'Email already registered. Please use a different email or login.';
+                alert.style.display = 'block';
+                return;
+            }
+            
+            // Create new user
+            const newUser = {
+                id: Date.now(),
+                name: name,
+                email: email,
+                phone: phone,
+                password: password,
+                role: 'user',
+                registeredAt: new Date().toISOString(),
+                properties: [],
+                inquiries: []
+            };
+            
+            // Add to users
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            // Show success message
+            success.style.display = 'block';
+            
+            // Reset form
+            this.reset();
+            document.getElementById('passwordStrength').className = 'password-strength';
+            document.getElementById('passwordStrengthText').textContent = '';
+            
+            // Switch to login tab after 2 seconds
+            setTimeout(() => {
+                document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+                document.querySelector('[data-tab="login"]').classList.add('active');
+                
+                document.querySelectorAll('.auth-form').forEach(form => form.classList.remove('active'));
+                document.getElementById('loginForm').classList.add('active');
+                
+                // Pre-fill email in login form
+                document.getElementById('loginEmail').value = email;
+                
+                // Focus on password field
+                document.getElementById('loginPassword').focus();
+            }, 2000);
+        });
+
+        // Initialize auth page
+        document.addEventListener('DOMContentLoaded', function() {
+            updateLoginAttemptsDisplay();
+            
+            // Check if user is already logged in
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            const currentAdmin = JSON.parse(localStorage.getItem('currentAdmin'));
+            
+            if (currentUser) {
+                // Redirect to user dashboard
+                window.location.href = 'user-dashboard.html';
+            } else if (currentAdmin) {
+                // Redirect to admin dashboard
+                window.location.href = 'admin-dashboard.html';
+            }
+            
+            // Pre-fill demo credentials for testing
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '   ';
+        });
+    </script>
+</body>
+</html>

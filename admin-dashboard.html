@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RealEstate Pro | Admin Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --danger: #e63946;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --border: #dee2e6;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(180deg, var(--primary), var(--secondary));
+            color: white;
+            height: 100vh;
+            position: fixed;
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.5rem;
+            margin-left: 10px;
+        }
+
+        .sidebar-menu {
+            padding: 15px 0;
+        }
+
+        .sidebar-menu ul {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            transition: all 0.3s;
+        }
+
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid var(--success);
+        }
+
+        .sidebar-menu i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+            width: 25px;
+            text-align: center;
+        }
+
+        /* Logout Button */
+        .logout-btn {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            margin: 0 20px;
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 500;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .logout-btn i {
+            margin-right: 8px;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .user-info img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+            border: 2px solid var(--primary);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        /* Dashboard Stats */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.properties {
+            background: rgba(67, 97, 238, 0.2);
+            color: var(--primary);
+        }
+
+        .stat-icon.users {
+            background: rgba(76, 201, 240, 0.2);
+            color: var(--success);
+        }
+
+        .stat-icon.sales {
+            background: rgba(247, 37, 133, 0.2);
+            color: var(--warning);
+        }
+
+        .stat-icon.revenue {
+            background: rgba(58, 12, 163, 0.2);
+            color: var(--secondary);
+        }
+
+        .stat-icon.notifications {
+            background: rgba(230, 57, 70, 0.2);
+            color: var(--danger);
+        }
+
+        .stat-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .stat-info p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-header h2 {
+            color: var(--primary);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .btn i {
+            margin-right: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c1121f;
+        }
+
+        /* Property Grid */
+        .property-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .property-card {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+
+        .property-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .property-image {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .property-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .property-badge.sale {
+            background: var(--success);
+            color: white;
+        }
+
+        .property-badge.rent {
+            background: var(--warning);
+            color: white;
+        }
+
+        .property-details {
+            padding: 15px;
+        }
+
+        .property-price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .property-address {
+            color: var(--gray);
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .property-features {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+        }
+
+        .property-feature {
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .property-feature i {
+            margin-right: 5px;
+            color: var(--primary);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        /* File Upload */
+        .file-upload {
+            border: 2px dashed var(--border);
+            border-radius: 5px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-upload:hover {
+            border-color: var(--primary);
+        }
+
+        .file-upload i {
+            font-size: 2rem;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+
+        .image-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .preview-item {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-item .remove-image {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(255, 0, 0, 0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        /* Admin Actions */
+        .admin-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .admin-actions .btn {
+            flex: 1;
+            padding: 8px 12px;
+            font-size: 0.9rem;
+        }
+
+        /* Notifications Section */
+        .notifications-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .notification-item.unread {
+            background: #f8f9fa;
+            border-left: 4px solid var(--primary);
+        }
+
+        .notification-item.read {
+            background: white;
+            opacity: 0.7;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        .notification-message {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .notification-date {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .notification-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Property Source Badge */
+        .property-source {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+        }
+
+        /* Bulk Actions */
+        .bulk-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .bulk-actions select {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+        }
+
+        /* User Management Section */
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .users-table th,
+        .users-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .users-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .users-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .users-table .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .user-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-active {
+            background: rgba(76, 201, 240, 0.2);
+            color: var(--success);
+        }
+
+        .status-inactive {
+            background: rgba(108, 117, 125, 0.2);
+            color: var(--gray);
+        }
+
+        .status-suspended {
+            background: rgba(230, 57, 70, 0.2);
+            color: var(--danger);
+        }
+
+        /* Login Attempts Section */
+        .login-attempts-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .login-attempts-table th,
+        .login-attempts-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .login-attempts-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .login-attempts-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .login-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-success {
+            background: rgba(76, 201, 240, 0.2);
+            color: var(--success);
+        }
+
+        .status-failed {
+            background: rgba(230, 57, 70, 0.2);
+            color: var(--danger);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 70px;
+            }
+            .sidebar-header h2, .sidebar-menu span {
+                display: none;
+            }
+            .sidebar-menu a {
+                justify-content: center;
+                padding: 15px;
+            }
+            .sidebar-menu i {
+                margin-right: 0;
+                font-size: 1.5rem;
+            }
+            .logout-btn span {
+                display: none;
+            }
+            .logout-btn i {
+                margin-right: 0;
+            }
+            .main-content {
+                margin-left: 70px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            .property-grid {
+                grid-template-columns: 1fr;
+            }
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            .admin-actions {
+                flex-direction: column;
+            }
+            .bulk-actions {
+                flex-direction: column;
+            }
+            .notification-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .notification-actions {
+                margin-top: 10px;
+                align-self: flex-end;
+            }
+            .users-table, .login-attempts-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-user-shield"></i>
+            <h2>Admin Panel</h2>
+        </div>
+        <div class="sidebar-menu">
+            <ul>
+                <li><a href="#" class="active" data-section="dashboard"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
+                <li><a href="#" data-section="all-properties"><i class="fas fa-building"></i> <span>All Properties</span></a></li>
+                <li><a href="#" data-section="add-property"><i class="fas fa-plus-circle"></i> <span>Add Property</span></a></li>
+                <li><a href="#" data-section="user-properties"><i class="fas fa-users"></i> <span>User Properties</span></a></li>
+                <li><a href="#" data-section="user-management"><i class="fas fa-user-cog"></i> <span>User Management</span></a></li>
+                <li><a href="#" data-section="login-attempts"><i class="fas fa-sign-in-alt"></i> <span>Login Attempts</span></a></li>
+                <li><a href="#" data-section="notifications"><i class="fas fa-bell"></i> <span>Notifications</span></a></li>
+                <li><a href="home.html" target="_blank"><i class="fas fa-globe"></i> <span>View Website</span></a></li>
+            </ul>
+        </div>
+        
+        <!-- Logout Button -->
+        <button class="logout-btn" id="logoutBtn">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Logout</span>
+        </button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <h1>Admin Dashboard</h1>
+            <div class="user-info">
+                <img src="https://i.pravatar.cc/150?img=5" alt="Admin">
+                <div>
+                    <h4 id="adminName">Admin User</h4>
+                    <p>Administrator</p>
+                </div>
+                <div class="notification-badge" id="notificationCount">0</div>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div class="content-section active" id="dashboard">
+            <div class="section-header">
+                <h2>Admin Overview</h2>
+            </div>
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-icon properties">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalProperties">0</h3>
+                        <p>Total Properties</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon users">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalUsers">0</h3>
+                        <p>Registered Users</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon sales">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="saleProperties">0</h3>
+                        <p>Properties for Sale</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon revenue">
+                        <i class="fas fa-key"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="rentProperties">0</h3>
+                        <p>Properties for Rent</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon notifications">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="unreadNotifications">0</h3>
+                        <p>Unread Notifications</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section-header">
+                <h2>Recently Added Properties</h2>
+                <button class="btn btn-primary" id="viewAllProperties">
+                    <i class="fas fa-eye"></i> View All
+                </button>
+            </div>
+            <div class="property-grid" id="recentProperties">
+                <!-- Recent properties will be loaded here -->
+            </div>
+        </div>
+
+        <!-- All Properties Section -->
+        <div class="content-section" id="all-properties">
+            <div class="section-header">
+                <h2>All Properties</h2>
+                <button class="btn btn-primary" id="addPropertyBtn">
+                    <i class="fas fa-plus"></i> Add New Property
+                </button>
+            </div>
+            
+            <!-- Bulk Actions -->
+            <div class="bulk-actions">
+                <select id="bulkAction">
+                    <option value="">Bulk Actions</option>
+                    <option value="delete">Delete Selected</option>
+                    <option value="show">Show on Website</option>
+                    <option value="hide">Hide from Website</option>
+                </select>
+                <button class="btn btn-primary" id="applyBulkAction">
+                    <i class="fas fa-check"></i> Apply
+                </button>
+                <button class="btn btn-warning" id="selectAllProperties">
+                    <i class="fas fa-check-square"></i> Select All
+                </button>
+                <button class="btn btn-warning" id="deselectAllProperties">
+                    <i class="fas fa-square"></i> Deselect All
+                </button>
+            </div>
+            
+            <div class="property-grid" id="allPropertiesGrid">
+                <!-- All properties will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Add Property Section -->
+        <div class="content-section" id="add-property">
+            <div class="section-header">
+                <h2>Add New Property</h2>
+            </div>
+            <form id="propertyForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="propertyTitle">Property Title</label>
+                        <input type="text" id="propertyTitle" class="form-control" placeholder="Enter property title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="propertyType">Property Type</label>
+                        <select id="propertyType" class="form-control" required>
+                            <option value="">Select Type</option>
+                            <option value="house">House</option>
+                            <option value="apartment">Apartment</option>
+                            <option value="condo">Condo</option>
+                            <option value="villa">Villa</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="propertyPrice">Price</label>
+                        <input type="number" id="propertyPrice" class="form-control" placeholder="Enter price" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="propertyStatus">Listing Type</label>
+                        <select id="propertyStatus" class="form-control" required>
+                            <option value="">Select Type</option>
+                            <option value="sale">For Sale</option>
+                            <option value="rent">For Rent</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bedrooms">Bedrooms</label>
+                        <input type="number" id="bedrooms" class="form-control" placeholder="Number of bedrooms" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="bathrooms">Bathrooms</label>
+                        <input type="number" id="bathrooms" class="form-control" placeholder="Number of bathrooms" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="area">Area (sqft)</label>
+                        <input type="number" id="area" class="form-control" placeholder="Property area" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="propertyAddress">Address</label>
+                    <input type="text" id="propertyAddress" class="form-control" placeholder="Enter full address" required>
+                </div>
+                <div class="form-group">
+                    <label for="propertyDescription">Description</label>
+                    <textarea id="propertyDescription" class="form-control" rows="4" placeholder="Enter property description"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Property Images</label>
+                    <div class="file-upload" id="fileUpload">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Click to upload or drag and drop</p>
+                        <p>PNG, JPG, GIF up to 10MB</p>
+                    </div>
+                    <input type="file" id="propertyImages" multiple accept="image/*" style="display: none;">
+                    <div class="image-preview" id="imagePreview"></div>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add Property
+                </button>
+            </form>
+        </div>
+
+        <!-- User Properties Section -->
+        <div class="content-section" id="user-properties">
+            <div class="section-header">
+                <h2>User Properties</h2>
+                <div>
+                    <button class="btn btn-primary" id="refreshUserProperties">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                    <button class="btn btn-danger" id="deleteAllUserProperties">
+                        <i class="fas fa-trash"></i> Delete All User Properties
+                    </button>
+                </div>
+            </div>
+            
+            <!-- User Properties Bulk Actions -->
+            <div class="bulk-actions">
+                <select id="userBulkAction">
+                    <option value="">Bulk Actions</option>
+                    <option value="delete">Delete Selected</option>
+                    <option value="show">Show on Website</option>
+                    <option value="hide">Hide from Website</option>
+                </select>
+                <button class="btn btn-primary" id="applyUserBulkAction">
+                    <i class="fas fa-check"></i> Apply
+                </button>
+                <button class="btn btn-warning" id="selectAllUserProperties">
+                    <i class="fas fa-check-square"></i> Select All
+                </button>
+                <button class="btn btn-warning" id="deselectAllUserProperties">
+                    <i class="fas fa-square"></i> Deselect All
+                </button>
+            </div>
+            
+            <div class="property-grid" id="userPropertiesGrid">
+                <!-- User properties will be loaded here -->
+            </div>
+        </div>
+
+        <!-- User Management Section -->
+        <div class="content-section" id="user-management">
+            <div class="section-header">
+                <h2>User Management</h2>
+                <button class="btn btn-primary" id="addUserBtn">
+                    <i class="fas fa-user-plus"></i> Add New User
+                </button>
+            </div>
+            
+            <div class="bulk-actions">
+                <select id="userManagementBulkAction">
+                    <option value="">Bulk Actions</option>
+                    <option value="activate">Activate Selected</option>
+                    <option value="deactivate">Deactivate Selected</option>
+                    <option value="suspend">Suspend Selected</option>
+                    <option value="delete">Delete Selected</option>
+                </select>
+                <button class="btn btn-primary" id="applyUserManagementBulkAction">
+                    <i class="fas fa-check"></i> Apply
+                </button>
+            </div>
+            
+            <table class="users-table" id="usersTable">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Properties</th>
+                        <th>Last Login</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                    <!-- Users will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Login Attempts Section -->
+        <div class="content-section" id="login-attempts">
+            <div class="section-header">
+                <h2>Login Attempts</h2>
+                <button class="btn btn-primary" id="refreshLoginAttempts">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+            
+            <table class="login-attempts-table" id="loginAttemptsTable">
+                <thead>
+                    <tr>
+                        <th>Email</th>
+                        <th>IP Address</th>
+                        <th>Date & Time</th>
+                        <th>Status</th>
+                        <th>User Agent</th>
+                    </tr>
+                </thead>
+                <tbody id="loginAttemptsTableBody">
+                    <!-- Login attempts will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Notifications Section -->
+        <div class="content-section" id="notifications">
+            <div class="section-header">
+                <h2>Notifications</h2>
+                <div>
+                    <button class="btn btn-primary" id="refreshNotifications">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                    <button class="btn btn-success" id="markAllAsRead">
+                        <i class="fas fa-check-double"></i> Mark All as Read
+                    </button>
+                    <button class="btn btn-danger" id="deleteAllNotifications">
+                        <i class="fas fa-trash"></i> Delete All
+                    </button>
+                </div>
+            </div>
+            
+            <div class="notifications-list" id="notificationsList">
+                <!-- Notifications will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div class="modal" id="addUserModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="modal-content" style="background: white; padding: 30px; border-radius: 10px; width: 90%; max-width: 500px;">
+            <div class="section-header">
+                <h2>Add New User</h2>
+                <button class="close-modal" onclick="closeAddUserModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            </div>
+            <form id="addUserForm">
+                <div class="form-group">
+                    <label for="newUserName">Full Name</label>
+                    <input type="text" id="newUserName" class="form-control" placeholder="Enter user's full name" required>
+                </div>
+                <div class="form-group">
+                    <label for="newUserEmail">Email</label>
+                    <input type="email" id="newUserEmail" class="form-control" placeholder="Enter user's email" required>
+                </div>
+                <div class="form-group">
+                    <label for="newUserPassword">Password</label>
+                    <input type="password" id="newUserPassword" class="form-control" placeholder="Enter temporary password" required>
+                </div>
+                <div class="form-group">
+                    <label for="newUserRole">Role</label>
+                    <select id="newUserRole" class="form-control" required>
+                        <option value="user">Regular User</option>
+                        <option value="agent">Property Agent</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="newUserStatus">Status</label>
+                    <select id="newUserStatus" class="form-control" required>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">
+                        <i class="fas fa-user-plus"></i> Add User
+                    </button>
+                    <button type="button" class="btn btn-warning" onclick="closeAddUserModal()" style="flex: 1;">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Check if admin is logged in
+        const currentAdmin = JSON.parse(localStorage.getItem('currentAdmin'));
+        
+        if (!currentAdmin) {
+            // Redirect to login page if not logged in
+            window.location.href = 'login.html';
+        }
+
+        // Property data storage with different logic
+        let adminProperties = JSON.parse(localStorage.getItem('adminProperties')) || [];
+        let userProperties = JSON.parse(localStorage.getItem('adminUserProperties')) || [];
+        let notifications = JSON.parse(localStorage.getItem('adminNotifications')) || [];
+        let users = JSON.parse(localStorage.getItem('adminUsers')) || [];
+        let loginAttempts = JSON.parse(localStorage.getItem('adminLoginAttempts')) || [];
+        let adminDeletedProperties = JSON.parse(localStorage.getItem('adminDeletedProperties')) || [];
+        let propertyImages = [];
+        let selectedProperties = new Set();
+        let selectedUsers = new Set();
+
+        // Initialize with some demo data if empty
+        if (adminProperties.length === 0) {
+            adminProperties = [
+                {
+                    id: 1,
+                    title: "Luxury Villa",
+                    type: "villa",
+                    price: 1200000,
+                    status: "sale",
+                    bedrooms: 5,
+                    bathrooms: 4,
+                    area: 3500,
+                    address: "789 Hillside Drive, Beverly Hills, CA",
+                    description: "Stunning luxury villa with panoramic views and premium amenities.",
+                    images: ["https://images.unsplash.com/photo-1613977257363-707ba9348227?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"],
+                    dateAdded: new Date().toISOString(),
+                    addedBy: "admin",
+                    visibleOnWebsite: true
+                },
+                {
+                    id: 2,
+                    title: "Downtown Apartment",
+                    type: "apartment",
+                    price: 3200,
+                    status: "rent",
+                    bedrooms: 2,
+                    bathrooms: 2,
+                    area: 1200,
+                    address: "456 City Center, New York, NY",
+                    description: "Modern apartment in the heart of downtown with amazing city views.",
+                    images: ["https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"],
+                    dateAdded: new Date().toISOString(),
+                    addedBy: "admin",
+                    visibleOnWebsite: true
+                }
+            ];
+            localStorage.setItem('adminProperties', JSON.stringify(adminProperties));
+        }
+
+        // Initialize users if empty
+        if (users.length === 0) {
+            users = [
+                {
+                    id: 1,
+                    name: "John Doe",
+                    email: "john.doe@example.com",
+                    password: "password123",
+                    role: "user",
+                    status: "active",
+                    avatar: "https://i.pravatar.cc/150?img=1",
+                    propertiesCount: 3,
+                    lastLogin: new Date().toISOString(),
+                    dateCreated: new Date().toISOString()
+                },
+                {
+                    id: 2,
+                    name: "Jane Smith",
+                    email: "jane.smith@example.com",
+                    password: "password123",
+                    role: "agent",
+                    status: "active",
+                    avatar: "https://i.pravatar.cc/150?img=2",
+                    propertiesCount: 5,
+                    lastLogin: new Date().toISOString(),
+                    dateCreated: new Date().toISOString()
+                },
+                {
+                    id: 3,
+                    name: "Robert Johnson",
+                    email: "robert.johnson@example.com",
+                    password: "password123",
+                    role: "user",
+                    status: "inactive",
+                    avatar: "https://i.pravatar.cc/150?img=3",
+                    propertiesCount: 0,
+                    lastLogin: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+                    dateCreated: new Date().toISOString()
+                }
+            ];
+            localStorage.setItem('adminUsers', JSON.stringify(users));
+        }
+
+        // Initialize login attempts if empty
+        if (loginAttempts.length === 0) {
+            loginAttempts = [
+                {
+                    id: 1,
+                    email: "admin@realestatepro.com",
+                    ip: "192.168.1.100",
+                    date: new Date().toISOString(),
+                    status: "success",
+                    userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+                },
+                {
+                    id: 2,
+                    email: "john.doe@example.com",
+                    ip: "192.168.1.101",
+                    date: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+                    status: "success",
+                    userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
+                },
+                {
+                    id: 3,
+                    email: "unknown@example.com",
+                    ip: "192.168.1.102",
+                    date: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
+                    status: "failed",
+                    userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+                }
+            ];
+            localStorage.setItem('adminLoginAttempts', JSON.stringify(loginAttempts));
+        }
+
+        // Logout functionality
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            if (confirm('Are you sure you want to logout?')) {
+                // Clear current admin session
+                localStorage.removeItem('currentAdmin');
+                // Redirect to login page
+                window.location.href = 'login.html';
+            }
+        });
+
+        // Load and display notifications
+        function loadNotifications() {
+            const container = document.getElementById('notificationsList');
+            const unreadCount = notifications.filter(n => !n.read).length;
+            
+            // Update notification badge
+            document.getElementById('notificationCount').textContent = unreadCount;
+            document.getElementById('unreadNotifications').textContent = unreadCount;
+            
+            if (notifications.length === 0) {
+                container.innerHTML = '<p>No notifications available.</p>';
+                return;
+            }
+            
+            // Sort notifications by date (newest first)
+            const sortedNotifications = [...notifications].sort((a, b) => 
+                new Date(b.date) - new Date(a.date)
+            );
+            
+            container.innerHTML = '';
+            sortedNotifications.forEach(notification => {
+                const notificationItem = document.createElement('div');
+                notificationItem.className = `notification-item ${notification.read ? 'read' : 'unread'}`;
+                
+                notificationItem.innerHTML = `
+                    <div class="notification-content">
+                        <div class="notification-title">${notification.title}</div>
+                        <div class="notification-message">${notification.message}</div>
+                        <div class="notification-date">${new Date(notification.date).toLocaleString()}</div>
+                    </div>
+                    <div class="notification-actions">
+                        ${!notification.read ? `
+                            <button class="btn btn-success" onclick="markNotificationAsRead(${notification.id})">
+                                <i class="fas fa-check"></i> Mark Read
+                            </button>
+                        ` : ''}
+                        <button class="btn btn-danger" onclick="deleteNotification(${notification.id})">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                `;
+                
+                container.appendChild(notificationItem);
+            });
+        }
+
+        // Mark notification as read
+        function markNotificationAsRead(id) {
+            const notification = notifications.find(n => n.id === id);
+            if (notification) {
+                notification.read = true;
+                localStorage.setItem('adminNotifications', JSON.stringify(notifications));
+                loadNotifications();
+            }
+        }
+
+        // Delete notification
+        function deleteNotification(id) {
+            notifications = notifications.filter(n => n.id !== id);
+            localStorage.setItem('adminNotifications', JSON.stringify(notifications));
+            loadNotifications();
+        }
+
+        // Mark all notifications as read
+        function markAllNotificationsAsRead() {
+            notifications.forEach(notification => {
+                notification.read = true;
+            });
+            localStorage.setItem('adminNotifications', JSON.stringify(notifications));
+            loadNotifications();
+        }
+
+        // Delete all notifications
+        function deleteAllNotifications() {
+            if (confirm('Are you sure you want to delete all notifications?')) {
+                notifications = [];
+                localStorage.setItem('adminNotifications', JSON.stringify(notifications));
+                loadNotifications();
+            }
+        }
+
+        // Load users for user management
+        function loadUsers() {
+            const tableBody = document.getElementById('usersTableBody');
+            tableBody.innerHTML = '';
+            
+            if (users.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 20px;">
+                            <i class="fas fa-users" style="font-size: 2rem; color: var(--gray); margin-bottom: 10px; display: block;"></i>
+                            <p>No users found.</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            users.forEach(user => {
+                const statusClass = `status-${user.status}`;
+                const isSelected = selectedUsers.has(user.id);
+                const checkbox = `<input type="checkbox" class="user-checkbox" data-id="${user.id}" ${isSelected ? 'checked' : ''} onchange="toggleUserSelection(${user.id})">`;
+                
+                tableBody.innerHTML += `
+                    <tr>
+                        <td>
+                            <div style="display: flex; align-items: center;">
+                                ${checkbox}
+                                <img src="${user.avatar}" alt="${user.name}" class="user-avatar" style="margin-left: 10px;">
+                                <div style="margin-left: 10px;">
+                                    <strong>${user.name}</strong><br>
+                                    <small style="color: var(--gray);">ID: ${user.id}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>${user.email}</td>
+                        <td>
+                            <span style="text-transform: capitalize; font-weight: 500;">${user.role}</span>
+                        </td>
+                        <td>
+                            <span class="user-status ${statusClass}">${user.status.charAt(0).toUpperCase() + user.status.slice(1)}</span>
+                        </td>
+                        <td>${user.propertiesCount || 0}</td>
+                        <td>${new Date(user.lastLogin).toLocaleDateString()}</td>
+                        <td>
+                            <div style="display: flex; gap: 5px;">
+                                <button class="btn btn-success" onclick="editUser(${user.id})" style="padding: 5px 10px; font-size: 0.8rem;">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-danger" onclick="deleteUser(${user.id})" style="padding: 5px 10px; font-size: 0.8rem;">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Load login attempts
+        function loadLoginAttempts() {
+            const tableBody = document.getElementById('loginAttemptsTableBody');
+            tableBody.innerHTML = '';
+            
+            if (loginAttempts.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 20px;">
+                            <i class="fas fa-sign-in-alt" style="font-size: 2rem; color: var(--gray); margin-bottom: 10px; display: block;"></i>
+                            <p>No login attempts recorded.</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            // Sort login attempts by date (newest first)
+            const sortedLoginAttempts = [...loginAttempts].sort((a, b) => 
+                new Date(b.date) - new Date(a.date)
+            );
+            
+            sortedLoginAttempts.forEach(attempt => {
+                const statusClass = `status-${attempt.status}`;
+                const statusText = attempt.status === 'success' ? 'Success' : 'Failed';
+                
+                tableBody.innerHTML += `
+                    <tr>
+                        <td>${attempt.email}</td>
+                        <td>${attempt.ip}</td>
+                        <td>${new Date(attempt.date).toLocaleString()}</td>
+                        <td>
+                            <span class="login-status ${statusClass}">${statusText}</span>
+                        </td>
+                        <td>
+                            <small style="color: var(--gray);">${attempt.userAgent.substring(0, 50)}...</small>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // User selection functions
+        function toggleUserSelection(id) {
+            if (selectedUsers.has(id)) {
+                selectedUsers.delete(id);
+            } else {
+                selectedUsers.add(id);
+            }
+        }
+
+        // Add user functionality
+        function openAddUserModal() {
+            document.getElementById('addUserModal').style.display = 'flex';
+        }
+
+        function closeAddUserModal() {
+            document.getElementById('addUserModal').style.display = 'none';
+            document.getElementById('addUserForm').reset();
+        }
+
+        // Edit user
+        function editUser(id) {
+            const user = users.find(u => u.id === id);
+            if (user) {
+                // For simplicity, we'll just open the add user modal with pre-filled data
+                document.getElementById('newUserName').value = user.name;
+                document.getElementById('newUserEmail').value = user.email;
+                document.getElementById('newUserPassword').value = user.password;
+                document.getElementById('newUserRole').value = user.role;
+                document.getElementById('newUserStatus').value = user.status;
+                
+                // Change the form to update mode
+                document.querySelector('#addUserModal .section-header h2').textContent = 'Edit User';
+                document.querySelector('#addUserModal button[type="submit"]').innerHTML = '<i class="fas fa-save"></i> Update User';
+                document.querySelector('#addUserModal button[type="submit"]').setAttribute('data-user-id', id);
+                
+                openAddUserModal();
+            }
+        }
+
+        // Delete user
+        function deleteUser(id) {
+            if (confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
+                users = users.filter(u => u.id !== id);
+                localStorage.setItem('adminUsers', JSON.stringify(users));
+                loadUsers();
+                updateDashboardStats();
+                alert('User deleted successfully!');
+            }
+        }
+
+        // Navigation
+        document.querySelectorAll('.sidebar-menu a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                if (this.getAttribute('href') === 'home.html') {
+                    // Let the link open home.html in new tab naturally
+                    return;
+                }
+                
+                e.preventDefault();
+                
+                // Update active link
+                document.querySelectorAll('.sidebar-menu a').forEach(item => {
+                    item.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Show corresponding section
+                const sectionId = this.getAttribute('data-section');
+                document.querySelectorAll('.content-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                document.getElementById(sectionId).classList.add('active');
+                
+                // Update header title
+                document.querySelector('.header h1').textContent = 
+                    this.querySelector('span').textContent;
+                
+                // Load specific content if needed
+                if (sectionId === 'all-properties') {
+                    loadAllProperties();
+                } else if (sectionId === 'user-properties') {
+                    loadUserProperties();
+                } else if (sectionId === 'user-management') {
+                    loadUsers();
+                } else if (sectionId === 'login-attempts') {
+                    loadLoginAttempts();
+                } else if (sectionId === 'dashboard') {
+                    updateDashboardStats();
+                    loadRecentProperties();
+                } else if (sectionId === 'notifications') {
+                    loadNotifications();
+                }
+            });
+        });
+
+        // File upload functionality
+        document.getElementById('fileUpload').addEventListener('click', function() {
+            document.getElementById('propertyImages').click();
+        });
+
+        document.getElementById('propertyImages').addEventListener('change', function(e) {
+            const files = e.target.files;
+            const previewContainer = document.getElementById('imagePreview');
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                if (!file.type.match('image.*')) continue;
+                
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const previewItem = document.createElement('div');
+                    previewItem.className = 'preview-item';
+                    
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    
+                    const removeBtn = document.createElement('button');
+                    removeBtn.className = 'remove-image';
+                    removeBtn.innerHTML = '×';
+                    removeBtn.onclick = function() {
+                        previewItem.remove();
+                        // Remove from propertyImages array
+                        const index = propertyImages.indexOf(e.target.result);
+                        if (index > -1) {
+                            propertyImages.splice(index, 1);
+                        }
+                    };
+                    
+                    previewItem.appendChild(img);
+                    previewItem.appendChild(removeBtn);
+                    previewContainer.appendChild(previewItem);
+                    
+                    // Store image data
+                    propertyImages.push(e.target.result);
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Property form submission
+        document.getElementById('propertyForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Validate form
+            if (propertyImages.length === 0) {
+                alert('Please upload at least one property image');
+                return;
+            }
+            
+            // Create new property object
+            const newProperty = {
+                id: Date.now(),
+                title: document.getElementById('propertyTitle').value,
+                type: document.getElementById('propertyType').value,
+                price: parseFloat(document.getElementById('propertyPrice').value),
+                status: document.getElementById('propertyStatus').value,
+                bedrooms: parseInt(document.getElementById('bedrooms').value),
+                bathrooms: parseInt(document.getElementById('bathrooms').value),
+                area: parseInt(document.getElementById('area').value),
+                address: document.getElementById('propertyAddress').value,
+                description: document.getElementById('propertyDescription').value,
+                images: [...propertyImages],
+                dateAdded: new Date().toISOString(),
+                addedBy: "admin",
+                visibleOnWebsite: true
+            };
+            
+            // Add to admin properties array
+            adminProperties.push(newProperty);
+            
+            // Save to localStorage
+            localStorage.setItem('adminProperties', JSON.stringify(adminProperties));
+            
+            // Reset form
+            this.reset();
+            document.getElementById('imagePreview').innerHTML = '';
+            propertyImages = [];
+            
+            // Show success message
+            alert('Property added successfully! It will now appear on the website.');
+            
+            // Navigate to all properties section
+            document.querySelector('[data-section="all-properties"]').click();
+        });
+
+        // Add user form submission
+        document.getElementById('addUserForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const userId = this.querySelector('button[type="submit"]').getAttribute('data-user-id');
+            const name = document.getElementById('newUserName').value;
+            const email = document.getElementById('newUserEmail').value;
+            const password = document.getElementById('newUserPassword').value;
+            const role = document.getElementById('newUserRole').value;
+            const status = document.getElementById('newUserStatus').value;
+            
+            if (userId) {
+                // Update existing user
+                const userIndex = users.findIndex(u => u.id === parseInt(userId));
+                if (userIndex !== -1) {
+                    users[userIndex] = {
+                        ...users[userIndex],
+                        name,
+                        email,
+                        password,
+                        role,
+                        status
+                    };
+                    
+                    localStorage.setItem('adminUsers', JSON.stringify(users));
+                    loadUsers();
+                    updateDashboardStats();
+                    alert('User updated successfully!');
+                }
+            } else {
+                // Create new user
+                const newUser = {
+                    id: Date.now(),
+                    name,
+                    email,
+                    password,
+                    role,
+                    status,
+                    avatar: `https://i.pravatar.cc/150?img=${users.length + 1}`,
+                    propertiesCount: 0,
+                    lastLogin: new Date().toISOString(),
+                    dateCreated: new Date().toISOString()
+                };
+                
+                users.push(newUser);
+                localStorage.setItem('adminUsers', JSON.stringify(users));
+                loadUsers();
+                updateDashboardStats();
+                alert('User added successfully!');
+            }
+            
+            closeAddUserModal();
+        });
+
+        // Load all properties
+        function loadAllProperties() {
+            const container = document.getElementById('allPropertiesGrid');
+            container.innerHTML = '';
+            
+            const allProperties = [...adminProperties, ...userProperties];
+            
+            if (allProperties.length === 0) {
+                container.innerHTML = '<p>No properties added yet.</p>';
+                return;
+            }
+            
+            allProperties.forEach(property => {
+                container.innerHTML += createPropertyCard(property, 'all');
+            });
+        }
+
+        // Load user properties
+        function loadUserProperties() {
+            const container = document.getElementById('userPropertiesGrid');
+            container.innerHTML = '';
+            
+            if (userProperties.length === 0) {
+                container.innerHTML = '<p>No user properties found.</p>';
+                return;
+            }
+            
+            userProperties.forEach(property => {
+                container.innerHTML += createPropertyCard(property, 'user');
+            });
+        }
+
+        // Load recent properties for dashboard
+        function loadRecentProperties() {
+            const container = document.getElementById('recentProperties');
+            container.innerHTML = '';
+            
+            const allRecentProperties = [...adminProperties, ...userProperties];
+            const recentProperties = allRecentProperties.slice(-4).reverse();
+            
+            if (recentProperties.length === 0) {
+                container.innerHTML = '<p>No properties added yet.</p>';
+                return;
+            }
+            
+            recentProperties.forEach(property => {
+                container.innerHTML += createPropertyCard(property, 'dashboard');
+            });
+        }
+
+        // Update dashboard statistics
+        function updateDashboardStats() {
+            const totalProperties = adminProperties.length + userProperties.length;
+            const saleProperties = [...adminProperties, ...userProperties].filter(p => p.status === 'sale').length;
+            const rentProperties = [...adminProperties, ...userProperties].filter(p => p.status === 'rent').length;
+            const totalUsers = users.length;
+            const unreadNotifications = notifications.filter(n => !n.read).length;
+            
+            document.getElementById('totalProperties').textContent = totalProperties;
+            document.getElementById('saleProperties').textContent = saleProperties;
+            document.getElementById('rentProperties').textContent = rentProperties;
+            document.getElementById('totalUsers').textContent = totalUsers;
+            document.getElementById('unreadNotifications').textContent = unreadNotifications;
+        }
+
+        // Create property card HTML
+        function createPropertyCard(property, context) {
+            const priceFormatted = property.status === 'sale' 
+                ? `$${property.price.toLocaleString()}` 
+                : `$${property.price}/mo`;
+                
+            const badgeClass = property.status === 'sale' ? 'sale' : 'rent';
+            const badgeText = property.status === 'sale' ? 'For Sale' : 'For Rent';
+            const mainImage = property.images.length > 0 ? property.images[0] : 'https://images.unsplash.com/photo-1568605114967-8130f3a36994?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80';
+            
+            let actionsHTML = '';
+            const isSelected = selectedProperties.has(property.id);
+            const checkbox = `<input type="checkbox" class="property-checkbox" data-id="${property.id}" ${isSelected ? 'checked' : ''} onchange="togglePropertySelection(${property.id})">`;
+            
+            if (context === 'all') {
+                actionsHTML = `
+                    <div class="admin-actions">
+                        ${checkbox}
+                        <button class="btn btn-danger" onclick="deleteProperty(${property.id}, '${property.addedBy}')">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                `;
+            } else if (context === 'user') {
+                actionsHTML = `
+                    <div class="admin-actions">
+                        ${checkbox}
+                        <button class="btn btn-danger" onclick="deleteProperty(${property.id}, '${property.addedBy}')">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.8rem; color: var(--gray);">
+                        Added by: ${property.addedBy}
+                    </p>
+                `;
+            } else if (context === 'dashboard') {
+                actionsHTML = `
+                    <div class="admin-actions">
+                        <button class="btn btn-danger" onclick="deleteProperty(${property.id}, '${property.addedBy}')">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                `;
+            }
+            
+            const sourceBadge = property.addedBy === 'admin' ? 
+                '<span class="property-source">Admin</span>' : 
+                '<span class="property-source" style="background: var(--warning);">User</span>';
+            
+            return `
+                <div class="property-card" data-status="${property.status}" data-source="${property.addedBy}">
+                    <div class="property-image" style="background-image: url('${mainImage}');">
+                        ${sourceBadge}
+                        <span class="property-badge ${badgeClass}">${badgeText}</span>
+                    </div>
+                    <div class="property-details">
+                        <div class="property-price">${priceFormatted}</div>
+                        <h3>${property.title}</h3>
+                        <div class="property-address">
+                            <i class="fas fa-map-marker-alt"></i> ${property.address}
+                        </div>
+                        <p style="margin: 10px 0; font-size: 0.9rem; color: var(--gray);">${property.description.substring(0, 100)}...</p>
+                        <div class="property-features">
+                            <div class="property-feature">
+                                <i class="fas fa-bed"></i> ${property.bedrooms} Beds
+                            </div>
+                            <div class="property-feature">
+                                <i class="fas fa-bath"></i> ${property.bathrooms} Baths
+                            </div>
+                            <div class="property-feature">
+                                <i class="fas fa-ruler-combined"></i> ${property.area} sqft
+                            </div>
+                        </div>
+                        ${actionsHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Property selection functions
+        function togglePropertySelection(id) {
+            if (selectedProperties.has(id)) {
+                selectedProperties.delete(id);
+            } else {
+                selectedProperties.add(id);
+            }
+        }
+
+        function selectAllProperties() {
+            const allProperties = [...adminProperties, ...userProperties];
+            allProperties.forEach(property => selectedProperties.add(property.id));
+            document.querySelectorAll('.property-checkbox').forEach(checkbox => {
+                checkbox.checked = true;
+            });
+        }
+
+        function deselectAllProperties() {
+            selectedProperties.clear();
+            document.querySelectorAll('.property-checkbox').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+        }
+
+        function selectAllUserProperties() {
+            userProperties.forEach(property => selectedProperties.add(property.id));
+            document.querySelectorAll('.property-checkbox').forEach(checkbox => {
+                checkbox.checked = true;
+            });
+        }
+
+        function deselectAllUserProperties() {
+            userProperties.forEach(property => selectedProperties.delete(property.id));
+            document.querySelectorAll('.property-checkbox').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+        }
+
+        // Admin property actions
+        function deleteProperty(id, addedBy) {
+            if (confirm('Are you sure you want to delete this property? This action cannot be undone.')) {
+                if (addedBy === 'admin') {
+                    adminProperties = adminProperties.filter(p => p.id !== id);
+                    localStorage.setItem('adminProperties', JSON.stringify(adminProperties));
+                } else {
+                    // For user properties, we need to notify the user
+                    const property = userProperties.find(p => p.id === id);
+                    if (property) {
+                        // Add to adminDeletedProperties to notify the user
+                        adminDeletedProperties.push({
+                            id: property.id,
+                            title: property.title,
+                            userEmail: property.addedBy,
+                            dateDeleted: new Date().toISOString()
+                        });
+                        localStorage.setItem('adminDeletedProperties', JSON.stringify(adminDeletedProperties));
+                        
+                        // Remove from user properties in admin's view
+                        userProperties = userProperties.filter(p => p.id !== id);
+                        localStorage.setItem('adminUserProperties', JSON.stringify(userProperties));
+                    }
+                }
+                selectedProperties.delete(id);
+                loadAllProperties();
+                loadUserProperties();
+                updateDashboardStats();
+                alert('Property deleted successfully!');
+            }
+        }
+
+        function deleteAllUserProperties() {
+            if (confirm('Are you sure you want to delete ALL user properties? This action cannot be undone and will remove all properties added by users.')) {
+                // Add all user properties to adminDeletedProperties to notify users
+                userProperties.forEach(property => {
+                    adminDeletedProperties.push({
+                        id: property.id,
+                        title: property.title,
+                        userEmail: property.addedBy,
+                        dateDeleted: new Date().toISOString()
+                    });
+                });
+                
+                localStorage.setItem('adminDeletedProperties', JSON.stringify(adminDeletedProperties));
+                
+                userProperties = [];
+                localStorage.setItem('adminUserProperties', JSON.stringify(userProperties));
+                selectedProperties.clear();
+                loadAllProperties();
+                loadUserProperties();
+                updateDashboardStats();
+                alert('All user properties deleted successfully!');
+            }
+        }
+
+        // Bulk action functions
+        function applyBulkAction(action) {
+            if (selectedProperties.size === 0) {
+                alert('Please select at least one property.');
+                return;
+            }
+
+            if (action === 'delete') {
+                if (confirm(`Are you sure you want to delete ${selectedProperties.size} selected properties?`)) {
+                    selectedProperties.forEach(id => {
+                        const adminProperty = adminProperties.find(p => p.id === id);
+                        const userProperty = userProperties.find(p => p.id === id);
+                        
+                        if (adminProperty) {
+                            adminProperties = adminProperties.filter(p => p.id !== id);
+                        } else if (userProperty) {
+                            // For user properties, we need to notify the user
+                            adminDeletedProperties.push({
+                                id: userProperty.id,
+                                title: userProperty.title,
+                                userEmail: userProperty.addedBy,
+                                dateDeleted: new Date().toISOString()
+                            });
+                            userProperties = userProperties.filter(p => p.id !== id);
+                        }
+                    });
+                    
+                    localStorage.setItem('adminProperties', JSON.stringify(adminProperties));
+                    localStorage.setItem('adminUserProperties', JSON.stringify(userProperties));
+                    localStorage.setItem('adminDeletedProperties', JSON.stringify(adminDeletedProperties));
+                    
+                    selectedProperties.clear();
+                    loadAllProperties();
+                    loadUserProperties();
+                    updateDashboardStats();
+                    alert(`${selectedProperties.size} properties deleted successfully!`);
+                }
+            } else if (action === 'show' || action === 'hide') {
+                const visible = action === 'show';
+                selectedProperties.forEach(id => {
+                    const adminProperty = adminProperties.find(p => p.id === id);
+                    const userProperty = userProperties.find(p => p.id === id);
+                    
+                    if (adminProperty) {
+                        adminProperty.visibleOnWebsite = visible;
+                    } else if (userProperty) {
+                        userProperty.visibleOnWebsite = visible;
+                    }
+                });
+                
+                localStorage.setItem('adminProperties', JSON.stringify(adminProperties));
+                localStorage.setItem('adminUserProperties', JSON.stringify(userProperties));
+                alert(`${selectedProperties.size} properties ${action === 'show' ? 'shown' : 'hidden'} on website!`);
+            }
+        }
+
+        // Button event listeners
+        document.getElementById('viewAllProperties').addEventListener('click', function() {
+            document.querySelector('[data-section="all-properties"]').click();
+        });
+        
+        document.getElementById('addPropertyBtn').addEventListener('click', function() {
+            document.querySelector('[data-section="add-property"]').click();
+        });
+        
+        document.getElementById('addUserBtn').addEventListener('click', function() {
+            openAddUserModal();
+        });
+        
+        document.getElementById('refreshUserProperties').addEventListener('click', function() {
+            loadUserProperties();
+            alert('User properties refreshed!');
+        });
+        
+        document.getElementById('deleteAllUserProperties').addEventListener('click', function() {
+            deleteAllUserProperties();
+        });
+
+        document.getElementById('refreshLoginAttempts').addEventListener('click', function() {
+            loadLoginAttempts();
+            alert('Login attempts refreshed!');
+        });
+
+        // Notification event listeners
+        document.getElementById('refreshNotifications').addEventListener('click', function() {
+            loadNotifications();
+            alert('Notifications refreshed!');
+        });
+        
+        document.getElementById('markAllAsRead').addEventListener('click', function() {
+            markAllNotificationsAsRead();
+            alert('All notifications marked as read!');
+        });
+        
+        document.getElementById('deleteAllNotifications').addEventListener('click', function() {
+            deleteAllNotifications();
+        });
+
+        // Bulk action event listeners
+        document.getElementById('applyBulkAction').addEventListener('click', function() {
+            const action = document.getElementById('bulkAction').value;
+            if (action) {
+                applyBulkAction(action);
+            } else {
+                alert('Please select a bulk action.');
+            }
+        });
+
+        document.getElementById('applyUserBulkAction').addEventListener('click', function() {
+            const action = document.getElementById('userBulkAction').value;
+            if (action) {
+                applyBulkAction(action);
+            } else {
+                alert('Please select a bulk action.');
+            }
+        });
+
+        document.getElementById('selectAllProperties').addEventListener('click', selectAllProperties);
+        document.getElementById('deselectAllProperties').addEventListener('click', deselectAllProperties);
+        document.getElementById('selectAllUserProperties').addEventListener('click', selectAllUserProperties);
+        document.getElementById('deselectAllUserProperties').addEventListener('click', deselectAllUserProperties);
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            // Update admin name in header
+            if (currentAdmin) {
+                document.getElementById('adminName').textContent = currentAdmin.name;
+            }
+            
+            updateDashboardStats();
+            loadRecentProperties();
+            loadAllProperties();
+            loadUserProperties();
+            loadUsers();
+            loadLoginAttempts();
+            loadNotifications();
+        });
+    </script>
+</body>
+</html>
